@@ -3,116 +3,169 @@
 namespace App\Http\Controllers;
 
 use App\Models\GamesLibrary;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use Throwable;
 
 class GameController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function catalog(Request $request): View
     {
-        $games = GamesLibrary::latest()->get();
-        return view('management.games.index', compact('games'));
-    }
+        $editor = $request->user()?->can('manage-club') && $request->integer('edit') > 0
+            ? GamesLibrary::findOrFail($request->integer('edit'))
+            : null;
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        return view('management.games.create');
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'category' => 'required|string',
-            'tag' => 'nullable|string',
-            'description' => 'nullable|string',
-            'rating' => 'nullable|string',
-            'state' => 'required|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+        return view('games', [
+            'games' => GamesLibrary::where('is_visible', true)->orderBy('id')->get(),
+            'editor' => $editor,
+            'details' => $request->integer('game') > 0
+                ? GamesLibrary::where('is_visible', true)->findOrFail($request->integer('game'))
+                : null,
         ]);
-
-        $data = $request->all();
-
-        // Обработка загрузки картинки
-        if ($request->hasFile('image')) {
-            $imageName = time() . '.' . $request->image->extension();
-            $request->image->move(public_path('images'), $imageName);
-            $data['image'] = $imageName;
-        }
-
-        GamesLibrary::create($data);
-
-        return redirect()->route('management.games.index')->with('success', 'Игра успешно добавлена!');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function index(): View
     {
-        //
+        return view('management.games.index', ['games' => GamesLibrary::orderBy('id')->get()]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(GamesLibrary $game)
+    public function create(): View
     {
-        return view('management.games.edit', compact('game'));
+        return view('management.games.form', ['game' => new GamesLibrary(['is_visible' => true])]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, GamesLibrary $game)
+    public function edit(GamesLibrary $game): View
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'category' => 'required|string',
-            'state' => 'required|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-        ]);
+        return view('management.games.form', ['game' => $game]);
+    }
 
-        $data = $request->all();
+    public function store(Request $request): RedirectResponse
+    {
+        return $this->save($request, new GamesLibrary);
+    }
 
-        // Если загружена новая картинка
-        if ($request->hasFile('image')) {
-            // Удаляем старую картинку, если она есть
-            if ($game->image && File::exists(public_path('images/' . $game->image))) {
-                File::delete(public_path('images/' . $game->image));
+    public function update(Request $request, GamesLibrary $game): RedirectResponse
+    {
+        return $this->save($request, $game);
+    }
+
+    public function visibility(Request $request, GamesLibrary $game): RedirectResponse
+    {
+        $request->validate(['is_visible' => 'required|boolean']);
+        $visible = $request->boolean('is_visible');
+        $message = $visible ? 'Игра снова доступна в каталоге.' : 'Игра скрыта из каталога.';
+
+        DB::transaction(function () use ($request, $game, $visible): void {
+            $current = GamesLibrary::lockForUpdate()->findOrFail($game->id);
+            if ($current->is_visible !== $visible) {
+                $current->update(['is_visible' => $visible]);
+                $this->record($request, $current, $visible ? 'Показана в каталоге' : 'Скрыта из каталога');
             }
-            
-            $imageName = time() . '.' . $request->image->extension();
-            $request->image->move(public_path('images'), $imageName);
-            $data['image'] = $imageName;
-        }
+        }, 3);
 
-        $game->update($data);
-
-        return redirect()->route('management.games.index')->with('success', 'Игра обновлена!');
+        return to_route('management.games.index')->with('success', $message);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(GamesLibrary $game)
+    public function destroy(Request $request, GamesLibrary $game): RedirectResponse
     {
-        // Удаляем картинку из папки
-        if ($game->image && File::exists(public_path('images/' . $game->image))) {
-            File::delete(public_path('images/' . $game->image));
-        }
-        
-        $game->delete();
+        $image = DB::transaction(function () use ($request, $game): ?string {
+            $current = GamesLibrary::lockForUpdate()->findOrFail($game->id);
+            $this->record($request, $current, 'Удалена');
+            $current->delete();
 
-        return redirect()->route('management.games.index')->with('success', 'Игра удалена!');
+            return $current->image;
+        }, 3);
+        $this->deleteUpload($image);
+
+        return to_route('management.games.index')->with('success', 'Игра удалена.');
+    }
+
+    private function save(Request $request, GamesLibrary $game): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255', Rule::unique(GamesLibrary::class, 'name')->ignore($game->id)],
+            'category' => 'required|string|max:255',
+            'tag' => 'nullable|string|max:255',
+            'description' => 'nullable|string|max:255',
+            'rating' => 'nullable|string|max:255',
+            'state' => 'required|string|max:255',
+            'is_visible' => 'sometimes|boolean',
+            'image' => 'nullable|image|mimes:jpeg,png,webp|max:2048',
+        ], [
+            'name.required' => 'Введите название игры.',
+            'name.unique' => 'Игра с таким названием уже есть.',
+            'category.required' => 'Укажите платформы.',
+            'state.required' => 'Укажите состояние игры.',
+            'image.uploaded' => 'Не удалось загрузить обложку. Допустимый размер — до 2 МБ.',
+            'image.max' => 'Размер обложки не должен превышать 2 МБ.',
+            'image.image' => 'Выберите изображение.',
+            'image.mimes' => 'Выберите JPG, PNG или WebP.',
+            'max' => 'Текст должен содержать не более :max символов.',
+        ]);
+
+        unset($data['image']);
+        $upload = null;
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $upload = 'game-'.Str::uuid().'.'.$file->extension();
+            $file->move(public_path('images'), $upload);
+            $data['image'] = $upload;
+        }
+
+        $creating = ! $game->exists;
+        try {
+            $previous = DB::transaction(function () use ($request, $game, $creating, $data): ?string {
+                $current = $creating ? new GamesLibrary(['tag' => '', 'description' => '']) : GamesLibrary::lockForUpdate()->findOrFail($game->id);
+                foreach (['tag', 'description'] as $field) {
+                    if (array_key_exists($field, $data) && $data[$field] === null) {
+                        $data[$field] = '';
+                    }
+                }
+                $previous = $current->image;
+                $visibility = $current->is_visible;
+                $current->fill($data)->save();
+                $action = match (true) {
+                    $creating => 'Добавлена',
+                    $visibility !== $current->is_visible => $current->is_visible ? 'Показана в каталоге' : 'Скрыта из каталога',
+                    default => 'Изменена',
+                };
+                $this->record($request, $current, $action);
+
+                return $previous;
+            }, 3);
+        } catch (Throwable $exception) {
+            $this->deleteUpload($upload);
+            throw $exception;
+        }
+
+        if ($upload) {
+            $this->deleteUpload($previous);
+        }
+
+        $destination = $request->input('return_to') === 'catalog' ? 'games' : 'management.games.index';
+
+        return to_route($destination)->with('success', $creating ? 'Игра добавлена.' : 'Изменения игры сохранены.');
+    }
+
+    private function record(Request $request, GamesLibrary $game, string $action): void
+    {
+        DB::table('game_activity')->insert([
+            'actor' => $request->user()->name,
+            'game' => $game->name,
+            'action' => $action,
+            'created_at' => now(),
+        ]);
+    }
+
+    private function deleteUpload(?string $image): void
+    {
+        if ($image && preg_match('/^game-[\da-f-]{36}\.(?:jpe?g|png|webp)$/i', $image)) {
+            File::delete(public_path('images/'.$image));
+        }
     }
 }

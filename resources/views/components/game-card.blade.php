@@ -1,11 +1,15 @@
 @props(['game'])
 
-<div class="game-card" data-name="{{ strtolower($game->name) }}" data-category="{{ strtolower($game->category) }}">
+<div class="game-card" data-name="{{ mb_strtolower($game->name) }}" data-category="{{ strtolower($game->category) }}">
     <!-- Обертка для картинки -->
     <div class="card-image-wrapper">
-        <!-- Слой с картинкой -->
-        <div class="card-image-bg" style="background-image: url('{{ asset('images/' . $game->image) }}');"></div>
-        
+        @if ($game->image)
+            <div class="card-image-bg" style="background-image: url('{{ asset('images/' . $game->image) }}');"></div>
+        @else
+            <div class="game-art-placeholder" aria-hidden="true">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7h11a4 4 0 0 1 4 3.5l.65 4.7a2.5 2.5 0 0 1-4.2 2.2L15.5 15h-7l-2.45 2.4a2.5 2.5 0 0 1-4.2-2.2l.65-4.7A4 4 0 0 1 6.5 7Z"/><path d="M7.5 9.5v4m-2-2h4m5.5 0h.01m3-.5h.01"/></svg>
+            </div>
+        @endif
         <!-- Бейджи -->
         @if($game->tag)
             <span class="badge-available">{{ $game->tag }}</span>
@@ -24,16 +28,31 @@
             <span>{{ $game->category }}</span> • <span class="status-installed">{{ $game->state }}</span>
         </div>
     </div>
+    <a class="game-open" href="{{ route('games', ['game' => $game->id]) }}" aria-label="Открыть {{ $game->name }}"></a>
+    @can('manage-club')
+        <a class="club-button club-quick-edit" href="{{ route('games', ['edit' => $game->id]) }}" aria-label="Изменить {{ $game->name }}" title="Изменить">
+            <x-club-icon name="edit" />
+        </a>
+    @endcan
 </div>
 
+@once
 <style>
+    .game-art-placeholder {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: #c1ff32;
+        background: radial-gradient(ellipse at 50% 34%, #2f3b26, #171d21 63%, #121619);
+    }
     /* КАРТОЧКА */
     .game-card {
         background-color: #141414;
         border: 1px solid #222;
         border-radius: 16px;
         transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-        cursor: pointer;
+
         display: flex;
         flex-direction: column;
         padding: 12px;
@@ -46,7 +65,7 @@
 
     /* ОБЕРТКА КАРТИНКИ */
     .card-image-wrapper {
-        height: 210px;
+        aspect-ratio: 1.65;
         position: relative;
         border-radius: 10px;
         overflow: hidden;
@@ -139,3 +158,4 @@
         font-weight: 600;
     }
 </style>
+@endonce

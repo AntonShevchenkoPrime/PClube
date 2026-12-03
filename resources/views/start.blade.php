@@ -2,18 +2,32 @@
 
 @section('content')
 <style>
+    @@font-face {
+        font-family: Unbounded;
+        src: url('{{ asset('fonts/unbounded-cyrillic.woff2') }}') format('woff2');
+        font-weight: 900;
+        font-display: swap;
+        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    }
+    @@font-face {
+        font-family: Unbounded;
+        src: url('{{ asset('fonts/unbounded-latin.woff2') }}') format('woff2');
+        font-weight: 900;
+        font-display: swap;
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
     /* ГЛАВНЫЙ БАННЕР */
     .hero-section {
         position: relative;
         border-radius: 24px;
         overflow: hidden;
-        padding: 60px 50px;
+        padding: clamp(24px, 5vw, 60px) clamp(18px, 4vw, 50px);
         margin-bottom: 20px;
         display: flex;
         flex-direction: column;
         justify-content: center;
         min-height: 520px;
-        background-image: linear-gradient(rgba(13, 13, 13, 0.4), rgba(13, 13, 13, 0.9)), url('{{ asset('images/minecraft.jpg') }}');
+        background-image: linear-gradient(90deg, #090c10e8 0%, #090c10b8 34%, #090c1026 76%), linear-gradient(0deg, #090c10d9, transparent 56%), url('{{ asset('images/pclube-hero.png') }}');
         background-size: cover;
         background-position: center;
         background-color: #1a1a1a;
@@ -44,11 +58,12 @@
     }
 
     .hero-title {
-        font-size: 72px;
+        font-family: Unbounded, "Segoe UI", sans-serif;
+        font-size: clamp(27px, 5vw, 76px);
         font-weight: 900;
-        line-height: 1.05;
+        line-height: 1.02;
         margin-bottom: 25px;
-        letter-spacing: -1px;
+        letter-spacing: -.055em;
         color: #fff;
     }
     .hero-title span {
@@ -395,7 +410,7 @@
             <span class="label">Клуб</span>
             <span class="value">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                Саратов, ул. Пушкина, д. колотушкина
+                {{ config('halls.address') }}
             </span>
         </div>
         <div class="qb-info-item">
@@ -444,7 +459,7 @@
                 <h3 class="zone-title">Cyber Arena</h3>
                 <div class="zone-meta">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    32 игровых места
+                    18 игровых мест
                 </div>
             </div>
             <div class="zone-bottom-right">

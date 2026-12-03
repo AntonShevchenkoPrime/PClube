@@ -71,6 +71,7 @@
             background: linear-gradient(135deg, #444343 0%, #1a1a1a 100%);
             border: 1px solid #44444475;
         }
+        .profile-avatar-image { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
         .action-avatar:hover { border-color: #ccff00; color: #ccff00; }
         /* Стиль для кнопки неавторизованного пользователя */
         .action-btn.logged-out-profile {
@@ -129,6 +130,7 @@
             font-size: 14px; font-weight: 500; display: flex; align-items: center;
             transition: all 0.2s; cursor: pointer; border-radius: 8px;
         }
+        button.back-link { border: 0; background: transparent; width: 100%; font: inherit; cursor: pointer; }
         .back-link:hover { color: #fff; background-color: #1a1a1a; }
         .back-link svg { margin-right: 14px; }
 
@@ -173,8 +175,21 @@
             background-color: #ccff00;
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('club-ui.css') }}">
+    @if (request()->routeIs('halls', 'booking', 'cart', 'booking.checkout'))
+        <link rel="stylesheet" href="{{ asset('halls.css') }}">
+    @endif
 </head>
-<body>
+@php
+    $staffLayout = auth()->user()?->can('manage-club');
+    $staffNavigation = [
+        ['management', 'management*', 'Управление', 'system'],
+        ['halls', 'halls', 'Залы', 'halls'],
+        ['games', 'games', 'Каталог игр', 'games'],
+        ['cabinet', 'cabinet*', 'Профиль', 'users'],
+    ];
+@endphp
+<body @class(['staff-layout' => $staffLayout, 'halls-layout' => request()->routeIs('halls', 'booking', 'booking.checkout'), 'member-cabinet-layout' => auth()->check() && !$staffLayout && request()->routeIs('cabinet')])>
 
     <!-- Логотип -->
     <div class="logo-area">
@@ -184,26 +199,61 @@
 
     <!-- Хедер -->
     <header class="header">
-        <nav class="header-nav">
+        <nav class="header-nav" aria-label="Основная навигация">
+            @if ($staffLayout)
+                @foreach ($staffNavigation as [$name, $pattern, $label, $icon])
+                    <a href="{{ route($name) }}" @class(['active' => request()->routeIs($pattern)])>{{ $label }}</a>
+                @endforeach
+            @else
             <a href="{{ route('start') }}" class="{{ request()->routeIs('start') ? 'active' : '' }}">Главная</a>
             <a href="{{ route('halls') }}" class="{{ request()->routeIs('halls') ? 'active' : '' }}">Залы</a>
             <a href="{{ route('booking') }}" class="{{ request()->routeIs('booking') ? 'active' : '' }}">Бронирование</a>
             <a href="{{ route('games') }}" class="{{ request()->routeIs('games') ? 'active' : '' }}">Игры</a>
+            @endif
         </nav>
 
         <div class="header-actions">
-            <x-notifications-widget />
+            @if ($staffLayout || (auth()->check() && request()->routeIs('cabinet')))
+                <form method="post" class="staff-mobile-logout" action="{{ route('account.logout') }}">
+                    @csrf
+                    <button class="club-button" type="submit">Выйти</button>
+                </form>
+            @endif
+            @if ($staffLayout)
+                <x-staff-booking-widget />
+            @elseif (auth()->check())
+                <x-member-notifications-widget />
+            @else
+                <x-notifications-widget />
+            @endif
             <x-cart-widget />
             
-            <!-- Кнопка профиля в хедере -->
-            <div class="action-btn action-avatar" id="header-profile-btn" title="Профиль" onclick="handleProfileClick(event)">
-                AK
-            </div>
+            <a class="action-btn {{ auth()->check() ? 'action-avatar' : 'logged-out-profile' }}"
+                href="{{ auth()->check() ? route('cabinet') : route('login', ['mode' => 'login']) }}" aria-label="Профиль"
+                @guest onclick="event.preventDefault(); openProfileModal();" @endguest>
+                @auth
+                    <x-profile-avatar :user="auth()->user()" />
+                @else
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                @endauth
+            </a>
         </div>
     </header>
 
     <!-- Боковая панель -->
     <aside class="sidebar">
+        @if ($staffLayout)
+            <div class="nav-title">{{ auth()->user()->staffRole() === 'admin' ? 'Администратор' : 'Менеджер' }}</div>
+            <ul class="nav-list">
+                @foreach ($staffNavigation as [$name, $pattern, $label, $icon])
+                    <li class="nav-item">
+                        <a href="{{ route($name) }}" @class(['nav-link', 'active' => request()->routeIs($pattern)])>
+                            <x-club-icon :name="$icon" /> {{ $label }}
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        @else
         <div class="nav-title">Навигация</div>
         <ul class="nav-list">
             <li class="nav-item">
@@ -237,29 +287,24 @@
                     Кабинет
                 </a>
             </li>
-            <li class="nav-item">
-                <a href="{{ route('management.games.index') }}" class="nav-link {{ request()->routeIs('management.*') ? 'active' : '' }}">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 20h9"></path>
-                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                    </svg>
-                    Управление
-                </a>
-            </li>
         </ul>
+
+        @endif
 
         <!-- Прижимаем низ сайдбара -->
         <div class="sidebar-bottom">
             <x-support-widget />
             
-            <!-- Кнопка профиля в сайдбаре -->
-            <a href="#" id="sidebar-profile-btn" class="back-link" onclick="handleProfileClick(event)">
-                <span id="sidebar-profile-icon">
-                    <!-- Иконка входа по умолчанию -->
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                </span>
-                <span id="sidebar-profile-text">Войти в профиль</span>
-            </a>
+            @auth
+                <form method="post" action="{{ route('account.logout') }}">
+                    @csrf
+                    <button class="back-link" type="submit">Выйти</button>
+                </form>
+            @else
+                <a href="{{ route('login', ['mode' => 'login']) }}" class="back-link" onclick="event.preventDefault(); openProfileModal();">
+                    Войти в профиль
+                </a>
+            @endauth
         </div>
     </aside>
 
@@ -268,66 +313,11 @@
         @yield('content')
     </main>
 
-    <!-- Компонент модального окна профиля -->
-    <x-profile-modal />
-
-    <!-- JS для управления авторизацией -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            updateAuthUI();
-        });
-
-        function isLoggedIn() {
-            return localStorage.getItem('pc_logged_in') === 'true';
-        }
-
-        function updateAuthUI() {
-            const loggedIn = isLoggedIn();
-            const headerBtn = document.getElementById('header-profile-btn');
-            const sidebarText = document.getElementById('sidebar-profile-text');
-            const sidebarIcon = document.getElementById('sidebar-profile-icon');
-
-            if (loggedIn) {
-                // Состояние: ВОШЕЛ
-                headerBtn.innerHTML = 'AK';
-                headerBtn.classList.add('action-avatar');
-                headerBtn.classList.remove('logged-out-profile'); // Убираем зеленый стиль
-                
-                sidebarText.innerText = 'Выйти';
-                sidebarIcon.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>`;
-            } else {
-                // Состояние: НЕ ВОШЕЛ
-                headerBtn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
-                headerBtn.classList.remove('action-avatar');
-                headerBtn.classList.add('logged-out-profile'); // Добавляем зеленый стиль
-
-                sidebarText.innerText = 'Войти в профиль';
-                sidebarIcon.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
-            }
-        }
-
-        function handleProfileClick(event) {
-            event.preventDefault();
-            const isSidebar = event.currentTarget.id === 'sidebar-profile-btn';
-
-            if (isLoggedIn()) {
-                if (isSidebar) {
-                    // Если вошли и нажали в сайдбаре - ВЫХОДИМ
-                    localStorage.removeItem('pc_logged_in');
-                    updateAuthUI();
-                    // Если мы на странице кабинета, можно перекинуть на главную
-                    if (window.location.pathname.includes('/cabinet')) {
-                        window.location.href = "{{ route('start') }}";
-                    }
-                } else {
-                    // Если вошли и нажали в хедере - идем в КАБИНЕТ
-                    window.location.href = "{{ route('cabinet') }}";
-                }
-            } else {
-                // Если НЕ вошли (неважно куда нажали) - открываем модалку
-                openProfileModal();
-            }
-        }
-    </script>
+    @guest
+        <x-profile-modal />
+    @endguest
+    <x-club-toast />
+    @stack('club-scripts')
+    <script defer src="{{ asset('live-sections.js') }}"></script>
 </body>
 </html>

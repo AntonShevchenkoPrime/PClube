@@ -1,0 +1,121 @@
+.hall-center { max-width: 1140px; margin: 0 auto; padding: 18px 0 42px; }
+.hall-header, .hall-room-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.hall-header .club-title { margin-bottom: 0; }
+.hall-header h1 span { color: #c1ff32; }
+.hall-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 0 0 20px; }
+.hall-filters label { flex: 1 1 144px; min-width: 0; }
+.hall-filters label:first-child, .hall-filters label:nth-child(2) { flex-basis: 175px; }
+.hall-filters .club-button { min-height: 41px; }
+.hall-room-heading { margin-bottom: 13px; }
+.hall-room-heading h2 { font-family: Unbounded,'Segoe UI',sans-serif; font-size: clamp(17px,2.1vw,22px); letter-spacing: -.05em; }
+.hall-type { border-radius: 20px; background: #c1ff32; color: #162009; padding: 3px 9px; font-size: 11px; font-weight: 750; }
+.hall-price strong { font-size: 21px; }
+.hall-panel { padding: 0; background: #11171b; }
+.hall-panel > header { padding: 15px 19px; border-bottom: 1px solid #2d363d; }
+.hall-panel-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 24%); }
+.hall-plan-section { padding: clamp(12px, 2.4vw, 25px); min-width: 0; }
+.hall-plan {
+    border: 5px solid #59636b; border-radius: 21px; padding: 26px clamp(13px,3vw,34px) 25px;
+    background-color: #11191d;
+    background-image: linear-gradient(#8ca9ba0b 1px, transparent 1px), linear-gradient(90deg, #8ca9ba0b 1px, transparent 1px);
+    background-size: 25px 25px; position: relative;
+}
+.hall-windows { position: absolute; top: -5px; left: 7%; width: 61%; height: 27px; display: flex; flex-direction: column-reverse; gap: 4px; align-items: center; color: #a4e5e6; text-transform: uppercase; font-size: 10px; font-weight: 750; letter-spacing: .13em; }
+.hall-windows i { display: block; width: 100%; height: 5px; background: repeating-linear-gradient(90deg, #8bdbdf 0 18%, #263c43 18% 20%); border-radius: 2px; }
+.hall-floor { display: grid; grid-template-columns: minmax(0,1fr) minmax(94px,24%); gap: clamp(12px, 2vw, 26px); margin-top: 21px; }
+.hall-stations {
+    display: grid; grid-template-columns: repeat(var(--hall-columns), minmax(0,1fr));
+    align-content: space-around; justify-items: center; gap: clamp(15px,3vw,40px) clamp(6px,1.2vw,17px);
+    min-height: 320px; padding: 3px 0 13px;
+}
+.hall-seat { display: grid; justify-items: center; align-content: center; gap: 4px; width: 100%; min-height: 57px; aspect-ratio: 1.28; border-radius: 8px; border: 1px solid; text-decoration: none; color: #f0f3f5; font-size: 13px; background: var(--seat-tint); border-color: var(--seat-color); }
+.hall-seat small { font-size: 9px; color: #ced7dc; }
+.hall-seat:hover, .hall-seat:focus-visible { outline: 2px solid #c1ff32; outline-offset: 3px; }
+.hall-free { --seat-color:#90b878; --seat-tint:#223026; }
+.hall-busy { --seat-color:#8194a4; --seat-tint:#29343e; }
+.hall-disabled { --seat-color:#d28598; --seat-tint:#36232c; }
+.hall-selected { --seat-color:#c1ff32; --seat-tint:#37451e; box-shadow: 0 0 12px #c1ff3238; }
+.hall-lounge { border-left: 1px dashed #48616a; padding-left: clamp(10px,2vw,22px); display: grid; justify-items: center; align-content: space-between; gap: 10px; color: #bbd0ce; }
+.hall-lounge > strong { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+.hall-lounge small { font-size: 11px; }
+.hall-sofa { display: flex; flex-direction: column; justify-content: space-evenly; width: min(74px,100%); height: 70px; padding: 8px; background: #263d3d; border: 1px solid #4f7372; border-left: 6px solid #4f7372; border-radius: 11px; }
+.hall-sofa span { height: 1px; background: #759f98; }
+.hall-reception { border: 1px solid #54636e; border-radius: 7px; background: #263238; width: 100%; font-size: 11px; font-weight: 750; padding: 8px 4px; text-align: center; }
+.hall-corridor { margin-top: 22px; display: flex; align-items: center; gap: 20px; color: #b0bec6; letter-spacing: .1em; text-transform: uppercase; font-size: 11px; }
+.hall-door { color: #a4e5e6; padding: 8px; border-left: 2px solid #8bdbdf; border-bottom: 2px solid #8bdbdf; border-radius: 0 0 18px 0; }
+.hall-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 15px; color: #c5d0d5; font-size: 12px; margin-top: 15px; }
+.hall-legend i, .hall-detail-status i { background: var(--seat-color); width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+.hall-seat-details { border-left: 1px solid #2d363d; padding: 24px 18px; background: #151c21; border-radius: 0 0 16px 0; }
+.hall-seat-details h3 { margin: 5px 0 8px; }
+.hall-detail-status { margin: 14px 0; }
+@media (max-width: 1100px) {
+    .hall-panel-body { grid-template-columns: minmax(0,1fr); }
+    .hall-seat-details { border-left: 0; border-top: 1px solid #2d363d; border-radius: 0 0 16px 16px; }
+}
+@media (max-width: 720px) {
+    .hall-floor { grid-template-columns: minmax(0,1fr); }
+    .hall-stations { min-height: 0; }
+    .hall-lounge { border-left: 0; border-top: 1px dashed #48616a; padding: 12px 0 0; display: flex; align-items: center; flex-wrap: wrap; justify-content: center; }
+    .hall-lounge .hall-sofa { width: 40px; height: 36px; }
+    .hall-reception { width: auto; }
+}
+@media (max-width: 850px) {
+    body.halls-layout { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0,1fr); grid-template-areas: 'logo' 'header' 'main'; }
+    .halls-layout .sidebar { display: none; }
+    .halls-layout .header { flex-wrap: wrap; padding: 0 12px 8px; }
+    .halls-layout .header::after { left: 0; width: 100%; }
+    .halls-layout .header-nav { flex-wrap: wrap; margin: 0; gap: 12px; }
+    .halls-layout .header-nav a { min-height: 36px; }
+    .halls-layout .logo-area { justify-content: flex-start; padding: 10px 12px; }
+    .halls-layout .main-content { padding: 14px; }
+}
+.hall-plan-vip { background-color: #1b1b16; border-color: #797453; }
+.hall-plan-vip .hall-floor { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.hall-plan-vip .hall-stations { min-height: 240px; gap: clamp(18px, 3vw, 36px); padding: 6px clamp(2px, 1.5vw, 18px); }
+.hall-plan-vip .hall-seat { max-width: 175px; min-height: 76px; aspect-ratio: 1.65; }
+.hall-plan-vip .hall-lounge {
+    border-left: 0; border-top: 1px dashed #6d704e; padding: 16px 0 0;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+}
+.hall-plan-vip .hall-lounge .hall-sofa { width: min(112px, 22%); height: 40px; }
+.hall-plan-vip .hall-reception { width: auto; padding-inline: 9px; }
+.hall-station-caption { margin: 14px 0 6px; font-size: 13px; font-weight: 700; }
+.hall-station-features { color: #b7c3ca; font-size: 13px; padding-left: 17px; }
+.hall-station-features li + li { margin-top: 6px; }
+.hall-busy { --seat-color:#899199; --seat-tint:#34383c; }
+.booking-wizard { max-width: 1340px; margin: 0 auto; padding: 18px 0 42px; }
+.booking-wizard-heading, .booking-preview-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+.booking-steps { display: flex; gap: 15px; list-style: none; flex-wrap: wrap; font-size: 13px; color: #b6c0c8; }
+.booking-steps li { display: inline-flex; gap: 6px; align-items: center; }
+.booking-step-dot { width: 23px; height: 23px; border: 1px solid #48545d; display: inline-grid; place-items: center; border-radius: 50%; }
+.booking-step-active { color: #161d10; background: #c1ff32; border-color: #c1ff32; font-weight: 750; }
+.booking-choice-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(235px,100%),1fr)); gap: 14px; }
+.booking-room-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.booking-choice {
+    border: 1px solid #343d46; border-radius: 13px; min-height: 170px; background: #13181d; color: #f3f5f7;
+    padding: 16px; text-decoration: none; display: grid; place-content: center; justify-items: center; gap: 10px;
+}
+.booking-choice:hover, .booking-choice:focus-visible { border-color: #c1ff32; outline-offset: 3px; }
+.booking-choice strong { font-family: Unbounded,'Segoe UI',sans-serif; font-size: clamp(14px,1.8vw,20px); }
+.booking-choice small { color: #a4acb5; }
+.booking-room-choice { grid-template-columns: minmax(100px, 36%) 1fr; align-items: center; justify-items: stretch; }
+.booking-room-choice img { width: 100%; aspect-ratio: 1.15; object-fit: cover; border-radius: 9px; }
+.booking-choice-copy { display: grid; justify-items: start; gap: 8px; }
+.booking-preview-heading { margin-top: 21px; }
+.booking-preview-heading h2 { font-size: 16px; }
+.booking-preview { display: grid; gap: 12px; }
+.booking-preview .hall-plan { border-width: 3px; padding: 16px 10px 12px; border-radius: 12px; }
+.booking-preview .hall-floor { gap: 8px; grid-template-columns: minmax(0,1fr) minmax(42px,23%); }
+.booking-preview .hall-plan-vip .hall-floor { grid-template-columns: minmax(0,1fr); }
+.booking-preview .hall-stations { min-height: 120px; gap: 8px; }
+.booking-preview .hall-seat { min-height: 27px; font-size: 10px; }
+.booking-preview .hall-lounge { padding-left: 5px; gap: 4px; display: grid; }
+.booking-preview .hall-plan-vip .hall-lounge { display: flex; padding-top: 6px; }
+.booking-preview .hall-lounge strong, .booking-preview .hall-lounge small, .booking-preview .hall-reception, .booking-preview .hall-corridor { font-size: 8px; }
+.booking-preview .hall-sofa, .booking-preview .hall-plan-vip .hall-sofa { height: 25px; padding: 3px; }
+.booking-preview .hall-corridor { margin-top: 8px; gap: 8px; }
+.booking-plan-dialog { width: min(1050px,calc(100% - 24px)); }
+.booking-preview-next { margin-top: 14px; }
+.booking-wizard .hall-filters { margin-top: 12px; }
+.booking-wizard .hall-panel-body { grid-template-columns: minmax(0,1fr) minmax(190px, 20%); }
+@media (max-width: 1000px) { .booking-wizard .hall-panel-body, .booking-room-grid { grid-template-columns: minmax(0,1fr); } }

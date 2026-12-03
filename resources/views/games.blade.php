@@ -8,7 +8,7 @@
         display: inline-block; color: #ccff00; font-size: 11px; font-weight: 700;
         letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px;
     }
-    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .header-top { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .games-title { font-size: 36px; font-weight: 800; color: #fff; margin: 0; }
     
     .search-box {
@@ -26,7 +26,7 @@
     .games-subtitle { color: #888; font-size: 15px; margin: 0; }
 
     .filter-tabs {
-        display: inline-flex; gap: 5px; background-color: #1a1a1a;
+        display: inline-flex; flex-wrap: wrap; gap: 5px; background-color: #1a1a1a;
         border: 1px solid #333; border-radius: 12px; padding: 5px; margin-bottom: 30px;
     }
     .filter-tabs button {
@@ -41,8 +41,16 @@
 
     .games-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 20px;
+    }
+
+    @@media (max-width: 1150px) {
+        .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @@media (max-width: 850px) {
+        .games-grid { grid-template-columns: minmax(0, 1fr); }
     }
 
     /* Стиль для сообщения "Ничего не найдено" */
@@ -73,7 +81,7 @@
 <div class="filter-tabs" id="filter-tabs">
     <button class="active" data-filter="all">Все платформы</button>
     <button data-filter="pc">PC</button>
-    <button data-filter="console">Console</button>
+    <button data-filter="console">Консоли</button>
     <button data-filter="vr">VR</button>
 </div>
 
@@ -89,6 +97,28 @@
         <span class="game-png-icon"></span>
     </div>
 </div>
+
+@if ($details && !$editor)
+    <x-game-details :game="$details" />
+@endif
+
+@if ($editor)
+    <dialog id="quick-game-editor" class="club-dialog" aria-labelledby="quick-game-title">
+        <div class="club-dialog-heading">
+            <h2 id="quick-game-title">Редактировать игру</h2>
+            <a class="club-button" href="{{ route('games') }}" aria-label="Закрыть"><x-club-icon name="close" /></a>
+        </div>
+        <x-game-form :game="$editor" :catalog="true" />
+    </dialog>
+    <script>
+        const quickGameEditor = document.getElementById('quick-game-editor');
+        quickGameEditor.showModal();
+        quickGameEditor.addEventListener('cancel', (event) => {
+            event.preventDefault();
+            window.location.assign(@json(route('games')));
+        });
+    </script>
+@endif
 
 <script>
     document.addEventListener('DOMContentLoaded', () => {
