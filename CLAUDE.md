@@ -1,7 +1,7 @@
 <laravel-boost-guidelines>
 # Laravel Application
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+This repository contains a Laravel application. Follow [AGENTS.md](AGENTS.md) and [GENERAL_AGENTS.md](GENERAL_AGENTS.md) for the team workflow. Use the setup below before application changes when prerequisite installation and dependency changes are authorized. Documentation-only tasks can proceed without installing Laravel Boost. Review any generated instructions and retain the team workflow in AGENTS.md.
 
 ## Prerequisites
 

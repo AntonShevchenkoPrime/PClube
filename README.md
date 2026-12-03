@@ -56,3 +56,26 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Организация совместной разработки
+
+Агентная система организована. Первичный статический анализ PClube на версии dbd4875 завершён. Назначение, текущая архитектура, стек и границы проверки описаны в [контексте Efim](E_AGENT/README.md) и [техническом анализе](E_AGENT/TECHNICAL_ANALYSIS.md). Запуск приложения и функциональные тесты в рамках этого анализа не выполнялись.
+
+PClube разрабатывают Efim и Anthony. Для разделения контекста каждый участник использует личную папку агента.
+
+| Участник | Папка | Локальная настройка Git |
+|---|---|---|
+| Efim | [E_AGENT](E_AGENT/) | `git config --local pclube.agent Efim` |
+| Anthony | [A_AGENT](A_AGENT/) | `git config --local pclube.agent Anthony` |
+
+Настройка выполняется один раз в собственной копии репозитория. Проверка: `git config --local --get pclube.agent`. Идентификатор не передаётся через GitHub.
+
+У Anthony команда проверки должна вывести `Anthony`. После настройки начни работу с корневого [AGENTS.md](AGENTS.md) и личного [A_AGENT/AGENTS.md](A_AGENT/AGENTS.md).
+
+Общие документы:
+
+- [AGENTS.md](AGENTS.md) — точка входа для агентов.
+- [GENERAL_AGENTS.md](GENERAL_AGENTS.md) — общие правила разработки и синхронизации.
+- [GENERAL_ROADMAP.md](GENERAL_ROADMAP.md) — командные задачи и сроки.
+
+В личной папке каждого агента находятся инструкции, контекст, план, журнал, описание функций, технический анализ и учёт сторонних ресурсов. Исходный код остаётся общим. Агентные папки разделяют контекст, но не являются приватными хранилищами.
